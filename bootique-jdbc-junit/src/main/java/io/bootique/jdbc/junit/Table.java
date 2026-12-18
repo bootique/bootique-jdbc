@@ -70,7 +70,7 @@ public class Table {
                 .appendTableName(metadata.getName())
                 .append(" set ");
 
-        return new UpdateSetBuilder(builder);
+        return new UpdateSetBuilder(builder, metadata);
     }
 
     public DeleteBuilder delete() {

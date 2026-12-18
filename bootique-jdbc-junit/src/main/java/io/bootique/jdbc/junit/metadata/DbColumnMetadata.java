@@ -75,10 +75,20 @@ public class DbColumnMetadata {
         int type = this.type;
 
         if (typeUnknown()) {
-            type = statement.getParameterMetaData().getParameterType(jdbcPosition);
+            type = nullParameterType(statement, jdbcPosition);
         }
 
         statement.setNull(jdbcPosition, type);
+    }
+
+    private static int nullParameterType(PreparedStatement statement, int jdbcPosition) {
+        try {
+            return statement.getParameterMetaData().getParameterType(jdbcPosition);
+        } catch (SQLException e) {
+            // Some drivers (e.g., MySQL without "generateSimpleParameterMetadata=true") do not provide parameter
+            // metadata. Fall back to a generic NULL type
+            return Types.NULL;
+        }
     }
 
     protected void bindNotNull(PreparedStatement statement, int position, Object value) throws SQLException {

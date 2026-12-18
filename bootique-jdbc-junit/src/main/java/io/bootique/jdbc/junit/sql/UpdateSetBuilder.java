@@ -20,14 +20,31 @@
 package io.bootique.jdbc.junit.sql;
 
 import io.bootique.jdbc.junit.metadata.DbColumnMetadata;
+import io.bootique.jdbc.junit.metadata.DbTableMetadata;
 
 public class UpdateSetBuilder {
 
     protected ExecStatementBuilder builder;
+    protected DbTableMetadata metadata;
     protected int setCount;
 
+    /**
+     * @deprecated in favor of {@link #UpdateSetBuilder(ExecStatementBuilder, DbTableMetadata)}, as without table
+     * metadata, setting a column to null may fail on some databases (e.g., MySQL).
+     */
+    @Deprecated(since = "4.0", forRemoval = true)
     public UpdateSetBuilder(ExecStatementBuilder builder) {
+        this(builder, null);
+    }
+
+    /**
+     * @param metadata optional metadata of the table being updated. If present, it is used to determine the SQL
+     *                 types of the "set" columns when the type is not specified explicitly.
+     * @since 4.0
+     */
+    public UpdateSetBuilder(ExecStatementBuilder builder, DbTableMetadata metadata) {
         this.builder = builder;
+        this.metadata = metadata;
     }
 
     /**
@@ -39,7 +56,8 @@ public class UpdateSetBuilder {
 
 
     public UpdateSetBuilder set(String column, Object value) {
-        return set(column, value, DbColumnMetadata.NO_TYPE);
+        int valueType = metadata != null ? metadata.getColumn(column).getType() : DbColumnMetadata.NO_TYPE;
+        return set(column, value, valueType);
     }
 
     public UpdateSetBuilder set(String column, Object value, int valueType) {

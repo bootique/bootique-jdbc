@@ -20,6 +20,7 @@
 package io.bootique.jdbc.junit.tc;
 
 import io.bootique.jdbc.junit.Table;
+import io.bootique.jdbc.junit.metadata.DbColumnMetadata;
 import io.bootique.jdbc.junit.tc.unit.BaseMySQLTest;
 import org.junit.jupiter.api.Test;
 
@@ -92,5 +93,28 @@ public class Table_MySQLIT extends BaseMySQLTest {
 
         t5.matcher().assertOneMatch();
         t5.matcher().eq("id", 2).andEq("c1", 1234567890L).andEq("c2", new BigDecimal("2.345")).assertOneMatch();
+    }
+
+    @Test
+    public void update_SetNull() {
+        t5.insertColumns("id", "c1", "c2")
+                .values(1, 5L, new BigDecimal("2.345"))
+                .values(2, 6L, new BigDecimal("3.456"))
+                .exec();
+
+        t5.update().set("c1", null).set("c2", null).where("id", 1).exec();
+
+        t5.matcher().eq("id", 1).andEq("c1", null).andEq("c2", null).assertOneMatch();
+        t5.matcher().eq("id", 2).andEq("c1", 6L).andEq("c2", new BigDecimal("3.456")).assertOneMatch();
+    }
+
+    @Test
+    public void update_SetNull_NoType() {
+        t5.insertColumns("id", "c1").values(1, 5L).exec();
+
+        // no type and no parameter metadata from the MySQL driver must still work
+        t5.update().set("c1", null, DbColumnMetadata.NO_TYPE).exec();
+
+        t5.matcher().eq("id", 1).andEq("c1", null).assertOneMatch();
     }
 }

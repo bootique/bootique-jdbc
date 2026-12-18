@@ -1,3 +1,7 @@
+## 4.0-M8
+
+* #147 Table.update().set(column, null) fails on MySQL: "Parameter metadata not available"
+
 ## 4.0-M3
 
 * #144 Upgrade Testcontainers to 2.0.3
